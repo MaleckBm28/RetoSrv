@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Card Market</title>
+    <style>
+        /* RESET BÁSICO */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f4f4;
+            /* Si luego pones una imagen aquí, el login se seguirá viendo perfecto */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh; 
+        }
+
+        /* TARJETA DEL LOGIN */
+        .login-card {
+            background-color: white;
+            padding: 40px 30px;
+            width: 100%;
+            max-width: 400px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            position: relative; /* Para mantener todo contenido */
+        }
+
+        /* ESTILO DEL BOTÓN VOLVER */
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            text-decoration: none;
+            color: #777;
+            font-size: 14px;
+            margin-bottom: 20px; /* Espacio antes del título */
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-back:hover {
+            color: #000;
+            transform: translateX(-3px); /* Pequeña animación hacia la izquierda */
+        }
+
+        .btn-back span {
+            margin-right: 5px;
+            font-size: 18px; /* La flecha un poco más grande */
+        }
+
+        /* HEADER */
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .login-header h2 {
+            color: #333;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .login-header p {
+            font-size: 14px;
+            color: #666;
+        }
+
+        /* FORMULARIO */
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 600; color: #333; }
+        
+        .input-wrapper { position: relative; display: flex; align-items: center; }
+        
+        .form-control {
+            width: 100%; padding: 12px 15px; border: 1px solid #ccc; border-radius: 5px; font-size: 16px; outline: none; transition: border-color 0.3s;
+        }
+        .form-control:focus { border-color: #555; }
+
+        .toggle-password {
+            position: absolute; right: 15px; background: none; border: none; cursor: pointer; color: #777; padding: 0; display: flex;
+        }
+        .toggle-password:hover { color: #000; }
+
+        .btn-login {
+            width: 100%; padding: 12px; background-color: #333; color: white; font-weight: bold; border: none; border-radius: 5px; font-size: 16px; cursor: pointer; text-transform: uppercase; transition: background 0.3s; margin-top: 10px;
+        }
+        .btn-login:hover { background-color: #555; }
+
+        .login-footer { margin-top: 20px; text-align: center; font-size: 14px; color: #666; }
+        .login-footer a { color: #333; font-weight: bold; text-decoration: none; }
+        .login-footer a:hover { text-decoration: underline; }
+
+        @media (max-width: 420px) {
+            .login-card { margin: 20px; padding: 30px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        
+        <a href="tienda.html" class="btn-back">
+            <span>&#8592;</span> Volver a la tienda
+        </a>
+
+        <div class="login-header">
+            <h2>Bienvenido</h2>
+            <p>Ingresa a tu cuenta de Card Market</p>
+        </div>
+
+        <form action="procesar_login.php" method="POST">
+            <div class="form-group">
+                <label for="username">Usuario</label>
+                <div class="input-wrapper">
+                    <input type="text" id="username" name="username" class="form-control" placeholder="Ej. AshKetchum123" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Contraseña</label>
+                <div class="input-wrapper">
+                    <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required>
+                    <button type="button" class="toggle-password" id="togglePassword" title="Mostrar contraseña">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-login">Iniciar Sesión</button>
+        </form>
+
+        <div class="login-footer">
+            ¿No tienes cuenta? <a href="register.html">Regístrate aquí</a>
+        </div>
+    </div>
+
+    <script>
+        const toggleButton = document.querySelector('#togglePassword');
+        const passwordInput = document.querySelector('#password');
+        const iconSvg = toggleButton.querySelector('svg');
+
+        toggleButton.addEventListener('click', function () {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            if (type === 'text') {
+                iconSvg.style.stroke = "#333";
+            } else {
+                iconSvg.style.stroke = "currentColor";
+            }
+        });
+    </script>
+
+</body>
+</html>

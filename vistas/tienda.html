@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Card Market</title>
+    <style>
+        /* RESET Y ESTILOS BÁSICOS */
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+
+        /* HEADER */
+        .main-header {
+            background-color: #e5e5e5;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #c0c0c0;
+        }
+        .logo { font-size: 28px; font-weight: 400; letter-spacing: 1px; color: #333; }
+        
+        /* MENU USUARIO */
+        .user-menu { font-size: 24px; display: flex; gap: 20px; align-items: center; }
+        .user-menu a { text-decoration: none; color: inherit; display: flex; align-items: center; }
+        .user-menu span { cursor: pointer; }
+
+        /* FILTROS */
+        .filter-bar {
+            background-color: #dcdcdc;
+            padding: 20px 40px;
+            display: flex;
+            gap: 20px;
+            align-items: flex-end;
+            border-bottom: 1px solid #bbb;
+            flex-wrap: wrap;
+        }
+        .filter-group { display: flex; flex-direction: column; width: 200px; }
+        .filter-group label { font-size: 13px; margin-bottom: 5px; color: #333; }
+        .filter-group select { padding: 8px; border: 1px solid #a0a0a0; border-radius: 3px; background-color: #fff; }
+        .btn-search {
+            background-color: #e0e0e0; border: 1px solid #a0a0a0; padding: 8px 40px;
+            font-size: 14px; text-transform: uppercase; cursor: pointer; border-radius: 3px; height: 38px;
+            transition: background 0.2s;
+        }
+        .btn-search:hover { background-color: #ccc; }
+
+        /* GRID PRODUCTOS */
+        .products-grid {
+            padding: 40px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 25px;
+        }
+
+        /* CARD PRODUCTO */
+        .product-card {
+            background: #fff; border: 1px solid #ccc; border-radius: 5px; padding: 15px;
+            display: flex; flex-direction: column; justify-content: space-between;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .card-img-container {
+            width: 100%; height: 180px; display: flex; align-items: center; justify-content: center;
+            margin-bottom: 10px; overflow: hidden;
+        }
+        .card-img-container img { max-width: 100%; max-height: 100%; object-fit: contain; }
+        .product-name { font-size: 14px; color: #333; margin: 10px 0; height: 40px; overflow: hidden; }
+        .product-price { font-size: 18px; font-weight: 700; margin-bottom: 15px; color: #000; }
+        
+        .card-controls { display: flex; gap: 8px; }
+        .qty-input { width: 50px; text-align: center; border: 1px solid #ccc; border-radius: 3px; padding: 5px; }
+        .btn-add {
+            flex-grow: 1; background-color: #f0f0f0; border: 1px solid #ccc;
+            border-radius: 3px; cursor: pointer; font-size: 13px; padding: 6px;
+        }
+        .btn-add:hover { background-color: #e0e0e0; }
+
+        /* --- ESTILOS DEL CARRITO (SIDEBAR) --- */
+        .cart-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.5); z-index: 999;
+            visibility: hidden; opacity: 0; transition: all 0.3s ease;
+        }
+        .cart-overlay.active { visibility: visible; opacity: 1; }
+
+        .cart-sidebar {
+            position: fixed; top: 0; right: 0; width: 350px; height: 100%;
+            background: white; z-index: 1000; transform: translateX(100%);
+            transition: transform 0.3s ease-in-out; display: flex; flex-direction: column;
+            box-shadow: -2px 0 5px rgba(0,0,0,0.1);
+        }
+        .cart-sidebar.active { transform: translateX(0); }
+
+        .cart-header {
+            padding: 20px; background-color: #f4f4f4; border-bottom: 1px solid #ddd;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .cart-header h2 { font-size: 18px; margin: 0; }
+        .close-cart { font-size: 28px; cursor: pointer; font-weight: bold; line-height: 1; }
+        
+        .cart-items { padding: 20px; flex-grow: 1; overflow-y: auto; }
+        .empty-msg { text-align: center; color: #888; margin-top: 20px; }
+
+        .cart-item { display: flex; align-items: center; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid #eee; }
+        .cart-item img { width: 60px; height: 60px; object-fit: contain; margin-right: 15px; border: 1px solid #eee; }
+        .item-details { flex-grow: 1; }
+        .item-details h4 { margin: 0 0 5px; font-size: 14px; font-weight: 600; }
+        .item-details p { margin: 0; font-size: 13px; color: #666; }
+        .remove-item { cursor: pointer; color: #999; font-size: 20px; margin-left: 10px; }
+        .remove-item:hover { color: red; }
+
+        .cart-footer { padding: 20px; border-top: 1px solid #ddd; background-color: #f9f9f9; }
+        .cart-total { display: flex; justify-content: space-between; font-size: 18px; font-weight: bold; margin-bottom: 15px; }
+        .btn-checkout {
+            width: 100%; padding: 12px; background-color: #333; color: white;
+            border: none; font-weight: bold; cursor: pointer; text-transform: uppercase;
+        }
+        .btn-checkout:hover { background-color: #555; }
+        
+        @media (max-width: 400px) { .cart-sidebar { width: 100%; } }
+    </style>
+</head>
+<body>
+
+    <header class="main-header">
+        <div class="logo">CARD-MARKET</div>
+        <div class="user-menu">
+            <a href="login.html" title="Iniciar Sesión">
+                <span>👤</span>
+            </a>
+            <span id="cartIcon" title="Ver Carrito">🛒 <small id="cartCountHeader"></small></span>
+        </div>
+    </header>
+
+    <section class="filter-bar">
+        <div class="filter-group">
+            <label>Game Type</label>
+            <select>
+                <option>Select All</option>
+                <option>Pokemon</option>
+                <option>Yu-Gi-Oh</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Set</label>
+            <select>
+                <option>Select Select</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Rarity</label>
+            <select>
+                <option>All rarities</option>
+            </select>
+        </div>
+        <button class="btn-search">SEARCH</button>
+    </section>
+
+    <main class="products-grid">
+        <article class="product-card">
+            <div class="card-img-container">
+                <img src="https://via.placeholder.com/200x200?text=Booster+Box" alt="Pokemon Box">
+            </div>
+            <h3 class="product-name">Pokemon Booster Box</h3>
+            <div class="product-price">€120.00</div>
+            <div class="card-controls">
+                <input type="number" value="1" min="1" class="qty-input">
+                <button class="btn-add">Add to Cart</button>
+            </div>
+        </article>
+
+        <article class="product-card">
+            <div class="card-img-container">
+                <img src="https://via.placeholder.com/200x200?text=Mewtwo" alt="Mewtwo V">
+            </div>
+            <h3 class="product-name">Mewtwo V Box</h3>
+            <div class="product-price">€180.00</div>
+            <div class="card-controls">
+                <input type="number" value="1" min="1" class="qty-input">
+                <button class="btn-add">Add to Cart</button>
+            </div>
+        </article>
+        
+        <article class="product-card">
+            <div class="card-img-container">
+                <img src="https://via.placeholder.com/200x200?text=Pikachu" alt="Pikachu">
+            </div>
+            <h3 class="product-name">Pikachu Rare</h3>
+            <div class="product-price">€40.00</div>
+            <div class="card-controls">
+                <input type="number" value="1" min="1" class="qty-input">
+                <button class="btn-add">Add to Cart</button>
+            </div>
+        </article>
+    </main>
+
+    <div class="cart-overlay" id="cartOverlay"></div>
+    <aside class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h2>Tu Carrito <span id="cartCount">(0)</span></h2>
+            <span class="close-cart" id="closeCart">&times;</span>
+        </div>
+        <div class="cart-items" id="cartItemsContainer">
+            <p class="empty-msg">Tu carrito está vacío.</p>
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span>Total:</span>
+                <span id="cartTotal">€0.00</span>
+            </div>
+            <button class="btn-checkout">TRAMITAR PEDIDO</button>
+        </div>
+    </aside>
+
+    <script>
+        const cartIcon = document.getElementById('cartIcon');
+        const cartSidebar = document.getElementById('cartSidebar');
+        const cartOverlay = document.getElementById('cartOverlay');
+        const closeCartBtn = document.getElementById('closeCart');
+        const cartItemsContainer = document.getElementById('cartItemsContainer');
+        const cartTotalElement = document.getElementById('cartTotal');
+        const cartCountElement = document.getElementById('cartCount');
+        const addToCartButtons = document.querySelectorAll('.btn-add');
+        
+        let cart = [];
+
+        function openCart() {
+            cartSidebar.classList.add('active');
+            cartOverlay.classList.add('active');
+        }
+        function closeCart() {
+            cartSidebar.classList.remove('active');
+            cartOverlay.classList.remove('active');
+        }
+
+        cartIcon.addEventListener('click', openCart);
+        closeCartBtn.addEventListener('click', closeCart);
+        cartOverlay.addEventListener('click', closeCart);
+
+        addToCartButtons.forEach(button => {
+            button.addEventListener('click', (e) => {
+                const card = e.target.closest('.product-card');
+                const title = card.querySelector('.product-name').innerText;
+                const priceText = card.querySelector('.product-price').innerText;
+                const price = parseFloat(priceText.replace('€', ''));
+                const imageSrc = card.querySelector('img').src;
+                const qtyInput = card.querySelector('.qty-input');
+                const qty = parseInt(qtyInput.value);
+
+                addToCart(title, price, imageSrc, qty);
+                openCart();
+            });
+        });
+
+        function addToCart(title, price, image, qty) {
+            const existingItem = cart.find(item => item.title === title);
+            if (existingItem) {
+                existingItem.qty += qty;
+            } else {
+                cart.push({ title, price, image, qty });
+            }
+            renderCart();
+        }
+
+        function renderCart() {
+            cartItemsContainer.innerHTML = '';
+            let total = 0;
+            let totalQty = 0;
+
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = '<p class="empty-msg">Tu carrito está vacío.</p>';
+            } else {
+                cart.forEach((item, index) => {
+                    total += item.price * item.qty;
+                    totalQty += item.qty;
+                    const itemHTML = `
+                        <div class="cart-item">
+                            <img src="${item.image}" alt="${item.title}">
+                            <div class="item-details">
+                                <h4>${item.title}</h4>
+                                <p>${item.qty} x €${item.price.toFixed(2)}</p>
+                            </div>
+                            <span class="remove-item" onclick="removeItem(${index})">&times;</span>
+                        </div>`;
+                    cartItemsContainer.innerHTML += itemHTML;
+                });
+            }
+            cartTotalElement.innerText = '€' + total.toFixed(2);
+            cartCountElement.innerText = '(' + totalQty + ')';
+        }
+
+        window.removeItem = function(index) {
+            cart.splice(index, 1);
+            renderCart();
+        }
+    </script>
+</body>
+</html>
